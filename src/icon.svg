@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><clipPath id="c"><rect width="512" height="512"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="512" height="512" fill="#f2df1d"/>
+<g transform="translate(0,420)">
+<rect width="512" height="92" fill="#1c1e22"/>
+<g fill="#f2df1d">
+<path d="M-40,92 L20,0 L70,0 L10,92Z"/><path d="M60,92 L120,0 L170,0 L110,92Z"/><path d="M160,92 L220,0 L270,0 L210,92Z"/><path d="M260,92 L320,0 L370,0 L310,92Z"/><path d="M360,92 L420,0 L470,0 L410,92Z"/><path d="M460,92 L520,0 L570,0 L510,92Z"/>
+</g></g>
+<!-- question mark -->
+<path d="M190,236 Q190,176 256,176 Q322,176 322,226 Q322,256 292,272 Q262,288 262,318 L262,334" fill="none" stroke="#1c1e22" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="262" cy="386" r="27" fill="#1c1e22"/>
+<!-- hard hat -->
+<g transform="translate(256,150) rotate(-10)">
+<path d="M-96,8 Q-96,-92 0,-92 Q96,-92 96,8Z" fill="#ff6a13"/>
+<rect x="-16" y="-96" width="32" height="104" rx="10" fill="#e5560a"/>
+<path d="M-62,-60 Q-40,-80 -10,-84" stroke="#ffb27a" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="-126" y="0" width="252" height="28" rx="14" fill="#ff6a13"/>
+<rect x="-126" y="18" width="252" height="10" rx="5" fill="#d14d06"/>
+</g>
+</g>
+</svg>

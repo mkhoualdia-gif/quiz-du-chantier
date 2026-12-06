@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz du chantier</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz chantier">
+<meta name="theme-color" content="#1c1e22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: matey, loud, a game played on a break on site
+   IDEA: a site safety board: hi-vis yellow panels, hazard tape, stencil numbers
+   PICTURE: the three carpenters animated on scaffold, cutting bars, on the flat roof
+   COLOUR and TYPE: asphalt ground, hi-vis yellow panel, safety orange accent; Big Shoulders + Archivo
+   LAYOUT: stage scene on top, question board below, controls in thumb reach */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe4,#1c1e22);--ink:light-dark(#17181b,#f3f2ea);--panel:light-dark(#fff,#26292f);--line:light-dark(#d6d4c9,#3a3e46);--yel:#f2df1d;--org:#ff6a13;--ok:#1f9d55;--bad:#d7332b;--mut:light-dark(#5d5f66,#a7a9b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(3vw,12px);background:#1c1e22;color:#f3f2ea;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,#1c1e22 14px 28px)}
+.logo{font:900 26px/1 "Big Shoulders Display",sans-serif;letter-spacing:.5px;flex:1}
+.logo b{color:var(--yel)}
+.lang{display:flex;border:2px solid var(--yel);border-radius:999px;overflow:hidden}
+.lang button{padding:6px 14px;min-height:40px;font-weight:800;color:#f3f2ea}
+.lang button[aria-pressed=true]{background:var(--yel);color:#17181b}
+.stage{margin:18px 0 0;background:linear-gradient(#cfe3ea,#eef3f1);border-radius:14px;overflow:hidden;aspect-ratio:2/0.82;border:3px solid #17181b;position:relative}
+:root[data-theme=dark] .stage,.dk .stage{background:linear-gradient(#2b3a46,#46525a)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stage{background:linear-gradient(#2b3a46,#46525a)}}
+.stage svg{display:block;width:100%;height:100%}
+h1,h2{font:900 clamp(30px,5vw,46px)/1.05 "Big Shoulders Display",sans-serif;margin:22px 0 8px;text-wrap:balance}
+h2{font-size:24px;margin:22px 0 8px}
+.sub{color:var(--mut);margin:0 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tab{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;min-height:64px}
+.tab b{display:block;font:800 19px/1.1 "Big Shoulders Display",sans-serif}
+.tab span{font-size:13px;color:var(--mut)}
+.tab[aria-pressed=true]{border-color:#17181b;background:var(--yel);color:#17181b}.tab[aria-pressed=true] span{color:#3a3a30}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:#17181b;color:#fff;border-color:#17181b}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--yel);color:#17181b;border-color:var(--yel)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.small{font-size:13px;color:var(--mut)}
+.players{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pl{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px}
+.pl input{border:0;background:none;width:96px;font:600 16px Archivo,sans-serif;color:inherit}
+.pl button{width:32px;height:32px;border-radius:50%;color:var(--mut)}
+.av{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden;background:#cfe3ea}.av svg{display:block;width:100%;height:100%}
+.go{display:block;width:100%;margin:26px 0 0;background:var(--org);color:#fff;font:900 28px/1 "Big Shoulders Display",sans-serif;padding:18px;border-radius:14px;border:3px solid #17181b;box-shadow:0 5px 0 #17181b}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #17181b}
+.go:disabled{opacity:.5}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:8px;font:800 15px/1 Archivo,sans-serif;padding:8px 12px;border-radius:8px;color:#fff}
+.count{font:900 22px/1 "Big Shoulders Display",sans-serif}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--org);transition:width .4s}
+.q{font:800 clamp(24px,4.2vw,36px)/1.2 Archivo,sans-serif;margin:16px 0;text-wrap:balance}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{background:var(--panel);border:2px solid #17181b;border-radius:12px;padding:14px;font-weight:800;min-height:56px;box-shadow:0 4px 0 #17181b}
+:root[data-theme=dark] .btn{border-color:#5a5f6a;box-shadow:0 4px 0 #0c0d0f}
+.btn.y{background:var(--yel);color:#17181b;border-color:#17181b}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #17181b}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px 14px 14px 52px;text-align:left;font-weight:600;font-size:18px;min-height:64px;position:relative}.anim .ch{animation:pop .3s both}.ch:disabled{cursor:default;color:inherit}
+.ch::before{content:attr(data-k);position:absolute;left:12px;top:50%;translate:0 -50%;width:30px;height:30px;border-radius:8px;background:#17181b;color:var(--yel);font:900 18px/30px "Big Shoulders Display";text-align:center}
+.ch.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.bad{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .4s}
+.ch.dim{opacity:.45}
+.fact{margin:14px 0 0;padding:14px 16px;background:var(--panel);border-left:6px solid var(--yel);border-radius:8px}
+.fact b{display:block;font-size:18px;margin-bottom:4px}
+.score{margin:16px 0 0;background:var(--panel);border:2px dashed var(--line);border-radius:12px;padding:12px}
+.score p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.sc{display:flex;flex-wrap:wrap;gap:8px}
+.sc button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;min-height:48px;font-weight:800}
+.sc button[data-v="1"]{background:var(--yel);color:#17181b;border-color:#17181b}
+.sc button[data-v="2"]{background:var(--org);color:#fff;border-color:#17181b}
+.sc em{font-style:normal;font-size:13px;font-weight:600}
+.next{margin-top:14px}
+.board{display:grid;gap:10px;margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.row .av{width:48px;height:48px}
+.row b{flex:1;font-size:19px}.row .n{font:900 34px/1 "Big Shoulders Display"}
+.row:first-child{background:var(--yel);color:#17181b;border-color:#17181b}
+.top{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.link{text-decoration:underline;color:var(--mut);padding:8px;min-height:44px}
+.hide{display:none!important}
+.bub{display:none}
+.mood-win[data-who=yano] .w-yano,.mood-win[data-who=romain] .w-romain,.mood-win[data-who=mehdi] .w-mehdi,.mood-lose[data-who=yano] .l-yano,.mood-lose[data-who=romain] .l-romain,.mood-lose[data-who=mehdi] .l-mehdi{display:block;animation:pop .25s both}
+.c .eye{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+.mood-lose[data-who=mehdi] .c-mehdi .el{transform:translate(2.6px,1px)}.mood-lose[data-who=mehdi] .c-mehdi .er{transform:translate(-2.6px,1px)}
+.mood-lose[data-who=mehdi] .c-mehdi .head{animation:none}
+.mood-win[data-who=mehdi] .c-mehdi{transform-box:fill-box;transform-origin:50% 100%;animation:ninja .9s ease-in-out}
+.nt{animation:note 2.4s linear infinite;opacity:0}
+.ball{animation:ball .7s ease-in infinite alternate}
+.puff{animation:puff 1.2s ease-out infinite}
+.c .legR{transform-box:view-box;transform-origin:8px -3px}
+.kick .legR{animation:kick .8s ease-in-out both}
+.kick .armL{transform:rotate(60deg)}.kick .armR{transform:rotate(-40deg)}
+.flowers .armR{transform:rotate(-150deg)}.flowers .armL{transform:rotate(30deg)}
+.yfly,.bam{transform-box:fill-box;transform-origin:center}
+.yfly{animation:yfly 1s cubic-bezier(.3,.1,.7,1) .45s both}
+.ywalk{animation:ywalk 1.5s ease-out both}.ywalk .c{animation:bob .3s ease-in-out 5}
+.bam{opacity:0;animation:bam .5s ease-out .4s both}
+.yback{display:block;animation:pop .3s 1.4s both}
+@keyframes kick{0%{transform:none}35%{transform:rotate(35deg)}55%{transform:rotate(-85deg)}100%{transform:rotate(-20deg)}}
+@keyframes yfly{0%{transform:none}100%{transform:translate(var(--fx),-340px) rotate(900deg);opacity:.9}}
+@keyframes ywalk{from{transform:translateX(var(--wx))}to{transform:none}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes bam{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1)}}
+@keyframes ninja{0%{transform:none}40%{transform:translateY(-22px) rotate(-180deg)}80%{transform:translateY(0) rotate(-360deg)}100%{transform:rotate(-360deg)}}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(14px,-40px)}}
+@keyframes ball{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+@keyframes puff{from{transform:scale(.6)}to{transform:scale(1.3)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* character animation */
+.c .arm,.c .head{transform-box:view-box}.c .body{transform-box:fill-box;transform-origin:50% 100%}
+.c .arm{transform-origin:0 0}
+.c .head{transform-origin:0 -50px}
+.idle .body{animation:breathe 2.4s ease-in-out infinite}
+.drill .armR{animation:drill .12s linear infinite}
+.saw .armR{animation:saw .5s ease-in-out infinite}
+.carry .armL{transform:rotate(165deg)}.carry .armR{transform:rotate(-165deg)}
+.hammer .armR{animation:ham .6s ease-in infinite}
+.wave .armR{animation:wave 1s ease-in-out infinite}
+.spark{animation:spark .35s linear infinite}
+.spark:nth-child(2){animation-delay:.1s}.spark:nth-child(3){animation-delay:.2s}.spark:nth-child(4){animation-delay:.27s}
+.mood-win .c{animation:jump .5s ease-in-out 3}
+.mood-win .c .armL{animation:cheerL .5s ease-in-out 3}
+.mood-win .c .armR{animation:cheerR .5s ease-in-out 3}
+.mood-lose .c .head{animation:no .45s ease-in-out 3}
+.cloud{animation:drift 40s linear infinite}
+@keyframes breathe{50%{transform:translateY(1px) scaleY(.985)}}
+@keyframes drill{0%,100%{transform:rotate(-78deg)}50%{transform:rotate(-74deg)}}
+@keyframes saw{0%,100%{transform:rotate(-60deg)}50%{transform:rotate(-35deg)}}
+@keyframes ham{0%{transform:rotate(-150deg)}60%{transform:rotate(-40deg)}100%{transform:rotate(-150deg)}}
+@keyframes wave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-115deg)}}
+@keyframes spark{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes jump{50%{transform:translateY(-14px)}}
+@keyframes cheerL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(175deg)}}
+@keyframes cheerR{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-175deg)}}
+@keyframes no{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(720px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.tabs{grid-template-columns:1fr}.choices,.acts{grid-template-columns:1fr}.stage{aspect-ratio:2/1.05}.tab{min-height:0}}
+</style>
+</head>
+<body>
+<header><div class="logo">Quiz du <b>chantier</b></div>
+<div class="lang" role="group" aria-label="Langue"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button></div></header>
+<div class="wrap">
+<div class="stage" id="stage" aria-hidden="true"></div>
+<main id="app"><p class="sub">Chargement des questions…</p></main>
+</div>
+<script>
+{
+const T={
+fr:{title:"On se fait un quiz ?",sub:"Un écran, une personne lit, tout le monde joue.",mode:"Mode",gen:"Général",genS:"Tous les thèmes mélangés",th:"Par thèmes",thS:"Un ou plusieurs thèmes",ct:"Spécialité pays",ctS:"Tout sur un pays",themes:"Thèmes",all:"Tout",none:"Aucun",country:"Pays",nb:"Nombre de questions",players:"Joueurs",add:"+ Joueur",start:"C'est parti",avail:n=>n+" questions dispo",showC:"Voir les choix",showA:"Voir la réponse",free:"Répondez sans les choix… puis affichez-les.",good:"Bonne réponse !",bad:"Raté ! La bonne réponse :",ans:"Réponse :",who:"Qui a trouvé ? Touchez une fois = 1 pt (avec choix), deux fois = 2 pts (sans choix).",next:"Question suivante",end:"Voir les scores",res:"Résultats",again:"Rejouer",setup:"Changer les réglages",quit:"Quitter",of:"/",tie:"Égalité !",winner:n=>n+" gagne la partie !",noq:"Pas assez de questions pour ces réglages.",pt:"pt",pts:"pts",fresh:"Nouvelles questions en priorité ; les déjà vues reviennent ensuite.",reset:"Remettre à zéro les questions vues"},
+en:{title:"Quiz time?",sub:"One screen, one reader, everyone plays.",mode:"Mode",gen:"General",genS:"All themes mixed",th:"By theme",thS:"One or several themes",ct:"Country special",ctS:"All about one country",themes:"Themes",all:"All",none:"None",country:"Country",nb:"Number of questions",players:"Players",add:"+ Player",start:"Let's go",avail:n=>n+" questions available",showC:"Show choices",showA:"Show answer",free:"Answer without choices… then reveal them.",good:"Correct!",bad:"Wrong! The answer was:",ans:"Answer:",who:"Who got it? Tap once = 1 pt (with choices), twice = 2 pts (no choices).",next:"Next question",end:"See scores",res:"Results",again:"Play again",setup:"Change settings",quit:"Quit",of:"/",tie:"It's a tie!",winner:n=>n+" wins the game!",noq:"Not enough questions for these settings.",pt:"pt",pts:"pts",fresh:"Unseen questions come first; seen ones come back later.",reset:"Reset seen questions"}};
+const TH={cg:["Culture G","General knowledge","#5b5f6b"],hist:["Histoire","History","#8b5a2b"],geo:["Géographie","Geography","#1f7a8c"],pol:["Politique","Politics","#3d4f9f"],sport:["Sport","Sport","#2e8b3e"],celeb:["Célébrités","Celebrities","#c2337a"],cine:["Cinéma & séries","Film & TV","#7a3fb0"],music:["Musique","Music","#d0461f"],sci:["Sciences","Science","#0b7fbf"],nature:["Nature & animaux","Nature & animals","#4f8a1f"],arts:["Arts & littérature","Arts & literature","#a33b3b"],food:["Gastronomie","Food & drink","#c27a00"],tech:["Technologie","Technology","#36667a"],words:["Mots & définitions","Words & definitions","#6b4a9a"],etym:["Étymologie","Etymology","#8a6d1f"],expr:["Expressions","Idioms & expressions","#b0563a"]};
+const CT={FR:["France","France"],US:["États-Unis","United States"],GB:["Royaume-Uni","United Kingdom"],DZ:["Algérie","Algeria"],MA:["Maroc","Morocco"],TN:["Tunisie","Tunisia"],IT:["Italie","Italy"],ES:["Espagne","Spain"],DE:["Allemagne","Germany"],JP:["Japon","Japan"],BR:["Brésil","Brazil"],EE:["Estonie","Estonia"]};
+/* Characters drawn from mehdi's photos: colours only, cartoon style */
+const PP={
+ mehdi:{skin:"#d6a07a",shade:"#b98261",hair:"#1d1714",side:"#4a3d36",style:"slick",beard:"#2b201b",bOp:.95,brow:"#1d1714",shirt:"#ff6a13",shirtD:"#d9520a",sleeve:"#ff6a13",short:false,collar:"#ff6a13",pockets:false,glasses:false,harness:false,strap:true,glove:"#2d2f33",gloveB:"#d7332b",tc:"#d7332b",smile:"big"},
+ romain:{skin:"#cf9670",shade:"#ad7552",hair:"#120d0b",side:"#120d0b",style:"curly",beard:"#1e1512",bOp:.95,brow:"#120d0b",shirt:"#ece21f",shirtD:"#c9bf10",sleeve:"#ece21f",short:true,cuff:"#1f2a4d",collar:"#1f2a4d",pockets:true,glasses:false,harness:false,strap:false,glove:"#55595e",gloveB:"#1a9bb0",tc:"#1a9bb0",smile:"big"},
+ yano:{skin:"#f0c6a6",shade:"#d6a281",hair:"#7a5233",side:"#6a462b",style:"short",beard:"#8a5a38",bOp:.85,brow:"#6a462b",shirt:"#ece21f",shirtD:"#c9bf10",sleeve:"#24305a",short:false,collar:"#1f2a4d",pockets:true,glasses:true,harness:true,strap:false,glove:"#8a8f96",gloveB:"#ff6a13",tc:"#f2c500",smile:"small"}};
+const KEYS=["mehdi","romain","yano"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const store={get(k,d){try{const v=localStorage.getItem("quizch_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("quizch_"+k,JSON.stringify(v))}catch(e){}}};
+let Q=[],L=store.get("lang","fr");
+const S=Object.assign({mode:"gen",themes:Object.keys(TH),country:"FR",nb:20,players:["Mehdi","Romain","Yano"]},store.get("cfg",{}));
+let G=null;
+const t=k=>T[L][k];
+function look(name,i){const n=name.toLowerCase();for(const k of KEYS)if(n.includes(k))return PP[k];return PP[KEYS[i%3]]}
+
+/* ---------- character ---------- */
+function hair(p){
+ if(p.style==="curly"){let s=`<path d="M-19,-74 Q-22,-98 0,-102 Q22,-98 19,-74 Q16,-86 0,-88 Q-16,-86 -19,-74Z" fill="${p.hair}"/>`;
+  [[-17,-80,6],[-18,-88,6],[-13,-95,6.5],[-6,-99,6.5],[2,-100,6.5],[9,-98,6.5],[15,-93,6],[18,-86,6],[18,-79,5.5],[-10,-90,6],[0,-93,6],[9,-90,6]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${p.hair}"/><path d="M${x-3},${y-1} q3,-3 6,0" stroke="#3a2e28" stroke-width="1.2" fill="none"/>`);return s}
+ if(p.style==="slick")return `<path d="M-17,-72 L-17,-86 Q-15,-91 -11,-93 L-13,-85 Q-15,-80 -15,-74Z M17,-72 L17,-86 Q15,-91 11,-93 L13,-85 Q15,-80 15,-74Z" fill="${p.side}"/>
+  <path d="M-15,-84 Q-17,-101 2,-102 Q19,-101 17,-86 Q13,-92 2,-93 Q-8,-93 -15,-84Z" fill="${p.hair}"/>
+  <path d="M-10,-93 Q2,-99 14,-92 M-6,-96 Q4,-101 12,-97" stroke="#3d322c" stroke-width="1.3" fill="none"/>`;
+ return `<path d="M-16,-78 Q-18,-98 0,-99 Q18,-98 16,-78 L14,-85 L11,-82 L8,-88 L4,-84 L0,-89 L-4,-84 L-8,-88 L-11,-83 L-14,-86Z" fill="${p.hair}"/>
+  <path d="M-8,-94 l2,-3 M0,-96 l1,-3 M7,-94 l2,-3" stroke="#a07050" stroke-width="1.4"/>`}
+function face(p){
+ const big=p.smile==="big";
+ return `<rect x="-6" y="-60" width="12" height="12" fill="${p.shade}"/>
+ <ellipse cx="-17" cy="-74" rx="4" ry="6" fill="${p.skin}"/><ellipse cx="17" cy="-74" rx="4" ry="6" fill="${p.skin}"/>
+ <ellipse cx="-17" cy="-74" rx="2" ry="3.5" fill="${p.shade}"/><ellipse cx="17" cy="-74" rx="2" ry="3.5" fill="${p.shade}"/>
+ <path d="M-16,-80 Q-17,-58 0,-54 Q17,-58 16,-80 Q16,-96 0,-96 Q-16,-96 -16,-80Z" fill="${p.skin}"/>
+ <path d="M8,-92 Q16,-88 16,-78 Q16,-62 6,-56 Q13,-68 8,-92Z" fill="${p.shade}" opacity=".35"/>
+ <path d="M-16,-74 Q-17,-58 0,-53 Q17,-58 16,-74 L14,-70 Q13,-63 7,-61 Q0,-64 -7,-61 Q-13,-63 -14,-70Z" fill="${p.beard}" opacity="${p.bOp}"/>
+ <path d="M-8,-65 Q0,-69 8,-65 L6,-63 Q0,-65 -6,-63Z" fill="${p.beard}"/>
+ ${big?`<path d="M-7,-62 Q0,-55 7,-62Z" fill="#fff" stroke="#5a2b22" stroke-width="1.2" stroke-linejoin="round"/>`:`<path d="M-5,-61.5 Q0,-58.5 5,-61.5" stroke="#5a2b22" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}
+ <path d="M0,-77 Q3,-70 1,-68 Q-1,-67 -2,-68" stroke="${p.shade}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ <ellipse cx="-6.5" cy="-77" rx="3.2" ry="${big?2.4:2.8}" fill="#fff"/><ellipse cx="6.5" cy="-77" rx="3.2" ry="${big?2.4:2.8}" fill="#fff"/>
+ <circle class="eye el" cx="-6.5" cy="-77" r="1.8" fill="#2a1d17"/><circle class="eye er" cx="6.5" cy="-77" r="1.8" fill="#2a1d17"/>
+ <path d="M-11,-82 Q-7,-85 -3,-82.5" stroke="${p.brow}" stroke-width="${p.style==="curly"?2.8:2.2}" fill="none" stroke-linecap="round"/><path d="M3,-82.5 Q7,-85 11,-82" stroke="${p.brow}" stroke-width="${p.style==="curly"?2.8:2.2}" fill="none" stroke-linecap="round"/>
+ ${big?`<circle cx="-11" cy="-69" r="2.5" fill="#e98a7a" opacity=".35"/><circle cx="11" cy="-69" r="2.5" fill="#e98a7a" opacity=".35"/>`:""}
+ ${p.glasses?`<path d="M-14,-81 h11 q1,0 1,1 v4 q0,4 -5,4 h-3 q-5,0 -5,-4 v-4 q0,-1 1,-1Z M3,-81 h11 q1,0 1,1 v4 q0,4 -5,4 h-3 q-5,0 -5,-4 v-4 q0,-1 1,-1Z" fill="#e8f4fa" fill-opacity=".35" stroke="#b9c3c9" stroke-width="1.3"/><path d="M-3,-80 h6 M-14,-80 l-3,2 M14,-80 l3,2" stroke="#b9c3c9" stroke-width="1.3"/><path d="M-12,-80 l3,0" stroke="#fff" stroke-width="1" opacity=".8"/>`:""}`}
+function tool(kind,c="#f2c500"){
+ if(kind==="flowers")return `<g><path d="M-2,-5 L14,-12 L14,12 L-2,5Z" fill="#f4e9d8" stroke="#d8c7ad"/><path d="M2,0 L22,-8 M2,0 L24,0 M2,0 L22,8 M2,0 L18,-13 M2,0 L18,13" stroke="#3f8a2e" stroke-width="2"/>${[[22,-8,"#e8365d"],[25,0,"#ffd23f"],[22,8,"#e8365d"],[18,-13,"#ff8fb1"],[18,13,"#ff8fb1"],[27,-5,"#fff"],[27,5,"#ff6a13"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.4" fill="#8a5a1a"/>`).join("")}</g>`;
+ if(kind==="drill")return `<g transform="translate(-6,-2)"><path d="M-1,0 h9 l1,15 h-11Z" fill="#1c1e22"/><rect x="-3" y="13" width="14" height="6" rx="1.5" fill="${c}"/><rect x="-7" y="-7" width="25" height="10" rx="4" fill="${c}"/><rect x="-7" y="-3" width="8" height="5" fill="#1c1e22"/><rect x="17" y="-5" width="5" height="6" rx="1" fill="#1c1e22"/><rect x="22" y="-3.5" width="11" height="3" fill="#c9ced3"/></g>`;
+ if(kind==="grinder")return `<g transform="translate(-4,-2)"><rect x="-4" y="-4" width="26" height="9" rx="4" fill="${c}"/><rect x="-4" y="-4" width="9" height="9" rx="3" fill="#1c1e22"/><path d="M14,-12 a12,12 0 0 1 22,6 h-22Z" fill="#55595e"/><circle cx="24" cy="2" r="10" fill="#aab0b6" stroke="#55595e" stroke-width="2"/><circle cx="24" cy="2" r="2" fill="#55595e"/></g>`;
+ if(kind==="hammer")return `<g><rect x="0" y="-2" width="22" height="4" rx="1" fill="#8a5a2b"/><rect x="0" y="-2.5" width="8" height="5" rx="1" fill="#1c1e22"/><path d="M18,-8 h7 v16 h-7Z M25,-6 q5,2 4,6" fill="#6c7177"/></g>`;
+ return ""}
+function ch(who,o){const p=typeof who==="string"?PP[who]:who;if(typeof who==="string"){o.k=who;if(who==="romain")o.phones=true}
+ const {x=0,y=0,s=1,pose="idle",flip=false,tl="",kneel=false}=o;
+ const pant="#262d42",pantD="#1c2133",boot="#3b2a1e";
+ const legs=kneel?`<rect x="-14" y="-4" width="12" height="22" rx="4" fill="${pant}"/><rect x="2" y="-4" width="26" height="11" rx="4" fill="${pant}"/><rect x="-16" y="13" width="16" height="7" rx="2.5" fill="${boot}"/><rect x="20" y="-3" width="6" height="8" rx="1" fill="${pantD}"/>`
+ :`<path d="M-14,-3 h12 l-.5,32 h-11Z" fill="${pant}"/><rect x="-13" y="12" width="9" height="8" rx="1.5" fill="${pantD}"/><path d="M-17,35 v-5 q0,-3 3,-3 h11 v8Z" fill="${boot}"/><rect x="-17" y="33" width="14" height="2.5" fill="#1c1e22"/>
+  <g class="legR"><path d="M2,-3 h12 l.5,32 h-11.5Z" fill="${pant}"/><rect x="4" y="12" width="9" height="8" rx="1.5" fill="${pantD}"/><path d="M17,35 v-5 q0,-3 -3,-3 h-11 v8Z" fill="${boot}"/><rect x="3" y="33" width="14" height="2.5" fill="#1c1e22"/></g>`;
+ const torso=`<path d="M-21,-44 Q-21,-50 -13,-51 L13,-51 Q21,-50 21,-44 L19,0 L-19,0Z" fill="${p.shirt}"/><path d="M8,-51 L13,-51 Q21,-50 21,-44 L19,0 L10,0Z" fill="${p.shirtD}" opacity=".55"/>
+  <rect x="-19" y="-4" width="38" height="5" fill="#2a2a2a"/><rect x="-3" y="-4.5" width="6" height="6" rx="1" fill="#8a8f96"/>
+  ${p.pockets?`<rect x="-15" y="-38" width="10" height="11" rx="1.5" fill="${p.shirtD}" opacity=".7"/><rect x="5" y="-38" width="10" height="11" rx="1.5" fill="${p.shirtD}" opacity=".7"/><rect x="-15" y="-38" width="10" height="3" fill="${p.collar}"/><rect x="5" y="-38" width="10" height="3" fill="${p.collar}"/><rect x="6" y="-33" width="8" height="3" fill="#1f2a4d"/>`:""}
+  ${p.pockets?`<path d="M0,-44 V-6" stroke="${p.shirtD}" stroke-width="1.2"/><circle cx="0" cy="-30" r="1" fill="#1f2a4d"/><circle cx="0" cy="-20" r="1" fill="#1f2a4d"/><circle cx="0" cy="-10" r="1" fill="#1f2a4d"/>`:`<path d="M-6,-50 Q0,-44 6,-50" stroke="${p.shirtD}" stroke-width="2" fill="none"/>`}
+  ${p.pockets?`<path d="M-11,-51 L0,-43 L-3,-38 L-12,-46Z M11,-51 L0,-43 L3,-38 L12,-46Z" fill="${p.collar}"/>`:""}`;
+ const har=p.harness?`<path d="M-12,-50 L-9,-4 M12,-50 L9,-4 M-17,-22 L17,-22" stroke="#ff6a13" stroke-width="5" fill="none"/><path d="M-12,-50 L-9,-4 M12,-50 L9,-4" stroke="#1c1e22" stroke-width="1" stroke-dasharray="2 3" fill="none"/><rect x="-5" y="-26" width="10" height="8" rx="1.5" fill="#8a8f96" stroke="#55595e"/><rect x="-11" y="-36" width="5" height="4" fill="#8a8f96"/><rect x="6" y="-36" width="5" height="4" fill="#8a8f96"/>`:"";
+ const strap=p.strap?`<path d="M-13,-51 L-15,-14" stroke="#1c1e22" stroke-width="5"/><rect x="-18" y="-34" width="6" height="5" rx="1" fill="#55595e"/>`:"";
+ const arm=(c,side)=>`<g class="arm ${c}" transform="rotate(${side*12})"><rect x="-5.5" y="0" width="11" height="${p.short?16:30}" rx="5" fill="${p.sleeve}"/>${p.short?`<rect x="-5.5" y="12" width="11" height="4" fill="${p.cuff}"/><rect x="-4.5" y="15" width="9" height="16" rx="4" fill="${p.skin}"/>`:`<rect x="-5.5" y="0" width="${side>0?11:4}" height="30" rx="4" fill="#000" opacity=".08"/>`}
+  <rect x="-5" y="28" width="10" height="5" rx="2" fill="${p.gloveB}"/><circle cx="0" cy="36" r="6" fill="${p.glove}"/><path d="M-4,38 q4,3 8,0" stroke="${p.gloveB}" stroke-width="1.5" fill="none"/>${c==="armR"&&tl?`<g transform="translate(0,34) rotate(90)">${tool(tl,p.tc)}</g>`:""}</g>`;
+ const kdy=kneel?16:0;
+ const phones=o.phones?`<path d="M-20,-78 Q-21,-106 0,-106 Q21,-106 20,-78" stroke="#1c1e22" stroke-width="4" fill="none"/><rect x="-24" y="-84" width="9" height="15" rx="4" fill="#d7332b"/><rect x="15" y="-84" width="9" height="15" rx="4" fill="#d7332b"/><rect x="-22" y="-82" width="3" height="11" rx="1.5" fill="#fff" opacity=".3"/>`:"";
+ return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})"><ellipse cx="0" cy="${kneel?2:1}" rx="20" ry="3.5" fill="#000" opacity=".15"/><g class="c c-${o.k||""} ${pose}"><g class="body" transform="translate(0,${-34+kdy})">${legs}
+ ${torso}${har}${strap}
+ <g transform="translate(-22,-46)">${arm("armL",1)}</g><g transform="translate(22,-46)">${arm("armR",-1)}</g>
+ <g class="head">${face(p)}${hair(p)}${phones}</g></g></g></g>`}
+function avatar(i,name){const p=look(name,i);return `<svg viewBox="-30 -146 60 60">${ch(p,{x:0,y:0})}</svg>`}
+const sparks=(x,y)=>`<g transform="translate(${x},${y})">${[[-26,-14],[-20,10],[-30,-2],[-14,-20]].map(([dx,dy])=>`<circle class="spark" r="2.2" fill="#ffb020" style="--dx:${dx}px;--dy:${dy}px"/>`).join("")}</g>`;
+const sky=`<g class="cloud" fill="#fff" opacity=".75"><ellipse cx="60" cy="40" rx="34" ry="11"/><ellipse cx="82" cy="33" rx="20" ry="11"/></g>`;
+function scaffold(){let r="";for(let i=0;i<2;i++){const y=268-i*50;r+=`<rect x="300" y="${y-4}" width="110" height="6" fill="#aeb4ba"/><path d="M304,${y} L406,${y-48}" stroke="#c3c8cd" stroke-width="3"/>`}
+ return `<rect x="520" y="40" width="80" height="230" fill="#5d6470"/><path d="M470,270 Q440,150 520,40 L600,40 L600,270Z" fill="#3e4652"/>${[0,1,2,3].map(i=>`<circle cx="${545+(i%2)*25}" cy="${80+i*45}" r="9" fill="none" stroke="#8a93a0" stroke-width="2" stroke-dasharray="3 3"/>`).join("")}
+ <g transform="translate(0,22)"><rect x="296" y="120" width="6" height="152" fill="#c9ced3"/><rect x="408" y="120" width="6" height="152" fill="#c9ced3"/>${r}<rect x="292" y="166" width="126" height="8" fill="#9aa1a8"/><rect x="292" y="130" width="126" height="3" fill="#c9ced3"/><rect x="292" y="148" width="126" height="3" fill="#c9ced3"/>
+ <circle cx="306" cy="276" r="5" fill="#333"/><circle cx="404" cy="276" r="5" fill="#333"/>
+ ${Y({x:380,y:167,s:.88,pose:"drill",tl:"drill"})}</g>`}
+const FX={mode:null,flowers:false};
+function yOn(){return L==="en"||FX.mode==="kick"}
+function Y(o){if(!yOn())return "";if(FX.flowers&&FX.mode!=="kick"){o=Object.assign({},o,{pose:"flowers",tl:"flowers",kneel:false,y:o.kneel?o.y+16:o.y})}
+ const cls=FX.mode==="kick"?"yfly":FX.mode==="back"?"ywalk":"";const P=POS[scene].yano;const dir=P[0]>300?1:-1;
+ return `<g class="${cls}" style="--fx:${dir*520}px;--wx:${-dir*480}px">${ch("yano",o)}</g>`}
+function C(k,o){if(FX.mode==="kick"&&k==="mehdi")return "";return ch(k,o)}
+function kicker(){if(FX.mode!=="kick")return "";const [yx,yy,ys]=POS[scene].yano;const dir=yx>300?1:-1;const kx=yx-dir*46*ys;
+ return `${ch("mehdi",{x:kx,y:yy,s:ys,pose:"kick",flip:dir<0})}<g transform="translate(${yx-dir*18*ys},${yy-30*ys})"><g class="bam"><path d="M0,-20 L6,-7 L20,-10 L10,0 L20,10 L6,7 L0,20 L-6,7 L-20,10 L-10,0 L-20,-10 L-6,-7Z" fill="#ffd23f" stroke="#17181b" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="11" fill="#17181b">BAM</text></g></g>`}
+function stageSVG(scene){
+ const ground=`<rect x="0" y="270" width="600" height="40" fill="#8d8a80"/><rect x="0" y="270" width="600" height="4" fill="#6f6c64"/>`;
+ let mid="";
+ if(scene===0){mid=`${sky}${scaffold()}${ch("romain",{x:200,y:272,pose:"wave"})}${C("mehdi",{x:110,y:272,pose:"carry"})}<rect x="55" y="126" width="110" height="6" rx="2" fill="#b9bec4" transform="rotate(-3 110 129)"/>`}
+ else if(scene===1){mid=`${sky}<rect x="180" y="226" width="200" height="8" fill="#b9bec4"/><path d="M200,234 l-12,38 M200,234 l12,38 M360,234 l-12,38 M360,234 l12,38" stroke="#c27a00" stroke-width="5"/>
+ ${C("mehdi",{x:250,y:272,pose:"saw",tl:"grinder"})}${sparks(300,232)}${ch("romain",{x:420,y:272,pose:"drill",tl:"drill",flip:true})}${Y({x:110,y:272,pose:"wave"})}<rect x="460" y="250" width="80" height="22" fill="#2b6fd1" rx="3"/><rect x="466" y="244" width="68" height="8" fill="#1d4e96"/>`}
+ else {mid=`<rect x="0" y="0" width="600" height="300" fill="#7c858e" opacity=".35"/>${[0,1,2,3,4].map(i=>`<rect x="${20+i*120}" y="30" width="70" height="40" fill="#f0c15a" opacity=".8"/><rect x="${20+i*120}" y="110" width="70" height="40" fill="#f0c15a" opacity=".55"/>`).join("")}
+ <path d="M0,300 L80,190 L520,190 L600,300Z" fill="#e8e2d6"/><path d="M200,190 L170,300 M330,190 L330,300 M460,190 L500,300 M40,245 L560,245" stroke="#cfc7b8" stroke-width="2"/><rect x="250" y="176" width="140" height="16" rx="6" fill="#3d6fc9"/>
+ <path d="M150,300 Q240,240 330,226" stroke="#7cc242" stroke-width="3" fill="none"/>
+ ${Y({x:330,y:248,pose:"hammer",tl:"hammer",kneel:true})}${ch("romain",{x:470,y:268,pose:"idle",flip:true})}${C("mehdi",{x:140,y:276,pose:"carry"})}<rect x="86" y="128" width="110" height="9" rx="2" fill="#d8d0c0" transform="rotate(-3 140 132)"/>`}
+ return `<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">${mid}${scene===2?"":ground}${kicker()}${extras(scene)}</svg>`}
+const POS=[{yano:[380,189,.88],romain:[200,272,1],mehdi:[110,272,1]},{mehdi:[250,272,1],romain:[420,272,1],yano:[110,272,1]},{yano:[330,264,1],romain:[470,268,1],mehdi:[140,276,1]}];
+function bub(x,y,txt,cls,fill="#fff",ink="#17181b"){if(y<90){x-=78;y=Math.max(y+40,90)}const w=txt.length*8.2+22;const bx=Math.max(4,Math.min(596-w,x-w/2));return `<g class="bub ${cls}"><path d="M${x-6},${y-2} L${x},${y+10} L${x+6},${y-2}Z" fill="${fill}" stroke="#17181b" stroke-width="2"/><rect x="${bx}" y="${y-28}" width="${w}" height="28" rx="12" fill="${fill}" stroke="#17181b" stroke-width="2"/><rect x="${x-5}" y="${y-3}" width="10" height="3" fill="${fill}"/><text x="${bx+w/2}" y="${y-9}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="14" fill="${ink}">${txt}</text></g>`}
+function extras(sc){const P=POS[sc];let o="";const top=k=>{const [x,y,s]=P[k];return [x,y-142*s]};
+ /* Romain's music notes, always */
+ {const [x,y]=top("romain");o+=`<g class="notes" font-size="18" font-weight="800" fill="#17181b"><text class="nt" x="${x+18}" y="${y+30}">♪</text><text class="nt" x="${x+26}" y="${y+40}" style="animation-delay:1.2s">♫</text></g>`}
+ /* Yano's football in ground scenes */
+ if(P.yano[1]>=268&&yOn()&&FX.mode!=="kick")o+=`<g transform="translate(${P.yano[0]+30},262)"><g class="ball"><circle r="9" fill="#fff" stroke="#17181b" stroke-width="2"/><path d="M-3,-4 L3,-4 L5,2 L0,6 L-5,2Z" fill="#17181b"/></g></g>`;
+ if(FX.mode==="back"){const [x,y]=top("yano");o+=bub(x,y,"I brought flowers!","yback","#ff8fb1")}
+ /* win lines */
+ {const [x,y]=top("yano");o+=bub(x,y,"Sent it!","w-yano")}
+ {const [x,y]=top("romain");o+=bub(x,y,"♪ Where is my flowers ♪","w-romain","#f2df1d")}
+ {const [x,y]=top("mehdi");o+=bub(x,y,L==="fr"?"Hi-yaa ! Le Ninja !":"Hi-yaa! The Ninja!","w-mehdi","#ff6a13","#fff")}
+ /* lose gags */
+ {const [x,y]=top("yano");const [hx,hy]=[P.yano[0]-16,P.yano[1]-40*P.yano[2]];o+=`<g class="bub l-yano"><circle class="puff" cx="${hx-10}" cy="${hy}" r="9" fill="#b9c96a" opacity=".8"/><circle class="puff" cx="${hx-22}" cy="${hy-6}" r="12" fill="#c9d77a" opacity=".7"/><circle class="puff" cx="${hx-36}" cy="${hy-12}" r="8" fill="#d5e08c" opacity=".6"/><text x="${hx-52}" y="${hy-24}" font-family="Archivo" font-weight="800" font-size="15" fill="#5b6b12">prrrt</text></g>${bub(x,y,L==="fr"?"Oups…":"Oops…","l-yano")}`}
+ {const [x,y]=top("romain");o+=bub(x,y,L==="fr"?"Noooon !":"Noooo!","l-romain")}
+ {const [x,y]=top("mehdi");o+=bub(x,y,L==="fr"?"Euh…":"Uhh…","l-mehdi")}
+ return o}
+
+let scene=0;
+function drawStage(next){if(next){scene=(scene+1)%3;FX.flowers=false}if(next)$("#stage").classList.remove("mood-win","mood-lose");$("#stage").innerHTML=stageSVG(scene)}
+function mood(m){const st=$("#stage");const ks=L==="en"?KEYS:["mehdi","romain"];st.dataset.who=ks[Math.random()*ks.length|0];st.classList.remove("mood-win","mood-lose");void st.offsetWidth;st.classList.add("mood-"+m);clearTimeout(mood.t);mood.t=setTimeout(()=>st.classList.remove("mood-"+m),m==="win"?2600:2400)}
+
+/* ---------- pool ---------- */
+function okLang(q){return q.l==="b"||q.l===L}
+function pool(){return Q.filter(q=>okLang(q)&&(S.mode==="ct"?q.c.includes(S.country):S.mode==="th"?S.themes.includes(q.t):true))}
+function pick(list,n){const seen=new Set(store.get("seen_"+L,[]));const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const fresh=sh(list.filter(q=>!seen.has(q.id))),old=sh(list.filter(q=>seen.has(q.id)));
+ let out=fresh.concat(old).slice(0,n);
+ if(S.mode==="gen"){/* spread themes: round-robin by theme */const by={};out.forEach(q=>(by[q.t]=by[q.t]||[]).push(q));const ks=sh(Object.keys(by));const r=[];while(r.length<out.length)ks.forEach(k=>by[k].length&&r.push(by[k].shift()));out=r}
+ return out}
+function save(){store.set("cfg",S)}
+
+/* ---------- setup ---------- */
+function setup(){G=null;drawStage();const n=pool().length;const ix=L==="fr"?0:1;
+ const tabs=[["gen",t("gen"),t("genS")],["th",t("th"),t("thS")],["ct",t("ct"),t("ctS")]].map(([k,a,b])=>`<button class="tab" data-mode="${k}" aria-pressed="${S.mode===k}"><b>${a}</b><span>${b}</span></button>`).join("");
+ const ths=Object.entries(TH).map(([k,v])=>`<button class="chip" data-th="${k}" aria-pressed="${S.themes.includes(k)}"><i class="dot" style="background:${v[2]}"></i>${v[ix]}</button>`).join("");
+ const cts=Object.entries(CT).map(([k,v])=>`<button class="chip" data-ct="${k}" aria-pressed="${S.country===k}">${v[ix]} <span class="small">${Q.filter(q=>q.c.includes(k)&&okLang(q)).length}</span></button>`).join("");
+ const nbs=[10,20,30,50].map(v=>`<button class="chip" data-nb="${v}" aria-pressed="${S.nb===v}">${v}</button>`).join("");
+ const pls=S.players.map((p,i)=>`<div class="pl"><span class="av">${avatar(i,p)}</span><input value="${esc(p)}" data-pi="${i}" aria-label="${t("players")} ${i+1}"><button data-rm="${i}" aria-label="x">✕</button></div>`).join("");
+ $("#app").innerHTML=`<h1>${t("title")}</h1><p class="sub">${t("sub")}</p>
+ <h2>${t("mode")}</h2><div class="tabs">${tabs}</div>
+ <div class="${S.mode==="th"?"":"hide"}"><h2>${t("themes")}</h2><div class="chips">${ths}</div><div class="top"><button class="link" id="tall">${t("all")}</button><button class="link" id="tnone">${t("none")}</button></div></div>
+ <div class="${S.mode==="ct"?"":"hide"}"><h2>${t("country")}</h2><div class="chips">${cts}</div></div>
+ <h2>${t("nb")}</h2><div class="chips">${nbs}</div>
+ <h2>${t("players")}</h2><div class="players">${pls}<button class="chip" id="padd">${t("add")}</button></div>
+ <button class="go" id="start" ${n<1?"disabled":""}>${t("start")}</button><p class="small">${n<1?t("noq"):t("avail")(n)} · ${t("fresh")} <button class="link" id="rs">${t("reset")}</button></p>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.mode){S.mode=d.mode;save();setup()}
+ else if(d.th){const i=S.themes.indexOf(d.th);if(S.mode==="th"&&S.themes.length===Object.keys(TH).length){S.themes=[d.th]}else if(i>=0)S.themes.splice(i,1);else S.themes.push(d.th);save();setup()}
+ else if(d.ct){S.country=d.ct;save();setup()}
+ else if(d.nb){S.nb=+d.nb;save();setup()}
+ else if(d.rm){S.players.splice(+d.rm,1);save();setup()}
+ else if(b.id==="tall"){S.themes=Object.keys(TH);save();setup()}
+ else if(b.id==="tnone"){S.themes=[];save();setup()}
+ else if(b.id==="padd"){S.players.push("Joueur "+(S.players.length+1));save();setup()}
+ else if(b.id==="rs"){store.set("seen_fr",[]);store.set("seen_en",[]);setup()}
+ else if(b.id==="start")start();
+ else if(b.id==="showC"){G.phase="choices";play()}
+ else if(b.id==="showA"){G.phase="done";G.pick=-1;play()}
+ else if(d.k!==undefined&&G&&G.phase==="choices"){G.pick=+b.dataset.i;G.phase="done";mood(G.order[G.pick]===0?"win":"lose");play()}
+ else if(d.sp!==undefined){const k=G.i,v=((G.pts[k]||{})[d.sp]||0);(G.pts[k]=G.pts[k]||{})[d.sp]=(v+1)%3;play()}
+ else if(b.id==="next"){G.i++;if(G.i>=G.list.length){results();return}G.phase="open";G.order=shuf();drawStage(true);play()}
+ else if(b.id==="quit"||b.id==="setup")setup();
+ else if(b.id==="again")start();
+ else if(b.id==="lfr"||b.id==="len"){const nl=b.id==="lfr"?"fr":"en";if(nl===L)return;L=nl;store.set("lang",L);langBtns();clearTimeout(FX.t);FX.mode=L==="fr"?"kick":"back";if(L==="en")FX.flowers=true;else FX.flowers=false;FX.t=setTimeout(()=>{FX.mode=null;drawStage()},L==="fr"?1700:1900);drawStage();G?(G.phase==="end"?results():play()):setup()}
+});
+document.addEventListener("change",e=>{const i=e.target.dataset.pi;if(i!==undefined){S.players[+i]=e.target.value.trim()||("Joueur "+(+i+1));save();setup()}});
+function langBtns(){$("#lfr").setAttribute("aria-pressed",L==="fr");$("#len").setAttribute("aria-pressed",L==="en");document.documentElement.lang=L}
+function shuf(){const a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- game ---------- */
+function start(){const list=pick(pool(),S.nb);if(!list.length)return;G={list,i:0,phase:"open",order:shuf(),pts:{},pick:-1};
+ const seen=new Set(store.get("seen_"+L,[]));list.forEach(q=>seen.add(q.id));store.set("seen_"+L,[...seen]);drawStage(true);play();window.scrollTo({top:0,behavior:"smooth"})}
+function play(){const q=G.list[G.i],ix=L==="fr"?0:1,th=TH[q.t],N=G.list.length,ok=q.a[0][ix];
+ let body="";
+ if(G.phase==="open")body=`<p class="small">${t("free")}</p><div class="acts"><button class="btn y" id="showC">${t("showC")}</button><button class="btn" id="showA">${t("showA")}</button></div>`;
+ else{const done=G.phase==="done";
+  body=`<div class="choices ${done?"":"anim"}">${G.order.map((o,i)=>{let c="";if(done){if(o===0)c="ok";else if(i===G.pick)c="bad";else c="dim"}return `<button class="ch ${c}" data-k="${"ABCD"[i]}" data-i="${i}" ${done?"disabled":""}>${esc(q.a[o][ix])}</button>`}).join("")}</div>`;
+  if(done){const right=G.pick>=0&&G.order[G.pick]===0;
+   body+=`<div class="fact"><b>${G.pick<0?t("ans")+" "+esc(ok):right?t("good"):t("bad")+" "+esc(ok)}</b>${esc(q.f[ix])}</div>
+   <div class="score"><p>${t("who")}</p><div class="sc">${S.players.map((p,i)=>{const v=(G.pts[G.i]||{})[i]||0;return `<button data-sp="${i}" data-v="${v}"><span class="av">${avatar(i,p)}</span>${esc(p)} <em>${v?"+"+v:""}</em></button>`}).join("")}</div></div>
+   <button class="go next" id="next">${G.i+1<N?t("next"):t("end")}</button>`}}
+ $("#app").innerHTML=`<div class="meta"><span class="tag" style="background:${th[2]}">${th[ix]}${S.mode==="ct"?" · "+CT[S.country][ix]:""}</span><span class="count">${G.i+1}${t("of")}${N}</span></div><div class="bar"><i style="width:${(G.i+(G.phase==="done"?1:0))/N*100}%"></i></div>
+ <p class="q">${esc(q.q[ix])}</p>${body}<div class="top"><button class="link" id="quit">${t("quit")}</button></div>`}
+function results(){G.phase="end";const tot=S.players.map((p,i)=>({p,i,n:Object.values(G.pts).reduce((s,o)=>s+(o[i]||0),0)})).sort((a,b)=>b.n-a.n);
+ const tie=tot.length>1&&tot[0].n===tot[1].n;mood("win");
+ $("#app").innerHTML=`<h1>${tie?t("tie"):t("winner")(esc(tot[0]?.p||""))}</h1><div class="board">${tot.map(r=>`<div class="row"><span class="av">${avatar(r.i,r.p)}</span><b>${esc(r.p)}</b><span class="n">${r.n}</span> ${r.n>1?t("pts"):t("pt")}</div>`).join("")}</div>
+ <button class="go" id="again">${t("again")}</button><div class="top"><button class="link" id="setup">${t("setup")}</button></div>`}
+
+langBtns();drawStage();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+fetch("questions.json").then(r=>r.json()).then(d=>{Q=d;setup()}).catch(()=>{$("#app").innerHTML="<p class='sub'>Erreur de chargement des questions.</p>"});
+}
+</script>
+</body>
+</html>

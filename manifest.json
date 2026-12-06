@@ -1,0 +1,31 @@
+{
+ "id": "quiz-du-chantier",
+ "name": "Quiz du chantier",
+ "short_name": "Quiz chantier",
+ "description": "Le quiz de Mehdi, Romain et Yano",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f2df1d",
+ "theme_color": "#1c1e22",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
