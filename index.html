@@ -61,6 +61,7 @@ h2{font-size:24px;margin:22px 0 8px}
 .go:disabled{opacity:.5}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 0;flex-wrap:wrap}
 .tag{display:inline-flex;align-items:center;gap:8px;font:800 15px/1 Archivo,sans-serif;padding:8px 12px;border-radius:8px;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag.lvl{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
 .count{font:900 22px/1 "Big Shoulders Display",sans-serif}
 .bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--org);transition:width .4s}
 .q{font:800 clamp(24px,4.2vw,36px)/1.2 Archivo,sans-serif;margin:16px 0;text-wrap:balance}
@@ -164,10 +165,10 @@ h2{font-size:24px;margin:22px 0 8px}
 <script>
 {
 const T={
-fr:{title:"On se fait un quiz ?",sub:"Un écran, une personne lit, tout le monde joue.",mode:"Mode",gen:"Général",genS:"Tous les thèmes mélangés",th:"Par thèmes",thS:"Un ou plusieurs thèmes",ct:"Spécialité pays",ctS:"Tout sur un pays",themes:"Thèmes",all:"Tout",none:"Aucun",country:"Pays",nb:"Nombre de questions",players:"Joueurs",add:"+ Joueur",start:"C'est parti",avail:n=>n+" questions dispo",showC:"Voir les choix",showA:"Voir la réponse",free:"Répondez sans les choix… puis affichez-les.",good:"Bonne réponse !",bad:"Raté ! La bonne réponse :",ans:"Réponse :",who:"Qui a trouvé ? Touchez une fois = 1 pt (avec choix), deux fois = 2 pts (sans choix).",next:"Question suivante",end:"Voir les scores",res:"Résultats",again:"Rejouer",setup:"Changer les réglages",quit:"Quitter",of:"/",tie:"Égalité !",winner:n=>n+" gagne la partie !",noq:"Pas assez de questions pour ces réglages.",pt:"pt",pts:"pts",fresh:"Nouvelles questions en priorité ; les déjà vues reviennent ensuite.",reset:"Remettre à zéro les questions vues"},
-en:{title:"Quiz time?",sub:"One screen, one reader, everyone plays.",mode:"Mode",gen:"General",genS:"All themes mixed",th:"By theme",thS:"One or several themes",ct:"Country special",ctS:"All about one country",themes:"Themes",all:"All",none:"None",country:"Country",nb:"Number of questions",players:"Players",add:"+ Player",start:"Let's go",avail:n=>n+" questions available",showC:"Show choices",showA:"Show answer",free:"Answer without choices… then reveal them.",good:"Correct!",bad:"Wrong! The answer was:",ans:"Answer:",who:"Who got it? Tap once = 1 pt (with choices), twice = 2 pts (no choices).",next:"Next question",end:"See scores",res:"Results",again:"Play again",setup:"Change settings",quit:"Quit",of:"/",tie:"It's a tie!",winner:n=>n+" wins the game!",noq:"Not enough questions for these settings.",pt:"pt",pts:"pts",fresh:"Unseen questions come first; seen ones come back later.",reset:"Reset seen questions"}};
-const TH={cg:["Culture G","General knowledge","#5b5f6b"],hist:["Histoire","History","#8b5a2b"],geo:["Géographie","Geography","#1f7a8c"],pol:["Politique","Politics","#3d4f9f"],sport:["Sport","Sport","#2e8b3e"],celeb:["Célébrités","Celebrities","#c2337a"],cine:["Cinéma & séries","Film & TV","#7a3fb0"],music:["Musique","Music","#d0461f"],sci:["Sciences","Science","#0b7fbf"],nature:["Nature & animaux","Nature & animals","#4f8a1f"],arts:["Arts & littérature","Arts & literature","#a33b3b"],food:["Gastronomie","Food & drink","#c27a00"],tech:["Technologie","Technology","#36667a"],words:["Mots & définitions","Words & definitions","#6b4a9a"],etym:["Étymologie","Etymology","#8a6d1f"],expr:["Expressions","Idioms & expressions","#b0563a"]};
-const CT={FR:["France","France"],US:["États-Unis","United States"],GB:["Royaume-Uni","United Kingdom"],DZ:["Algérie","Algeria"],MA:["Maroc","Morocco"],TN:["Tunisie","Tunisia"],IT:["Italie","Italy"],ES:["Espagne","Spain"],DE:["Allemagne","Germany"],JP:["Japon","Japan"],BR:["Brésil","Brazil"],EE:["Estonie","Estonia"]};
+fr:{title:"On se fait un quiz ?",sub:"Un écran, une personne lit, tout le monde joue.",mode:"Mode",gen:"Général",genS:"Tous les thèmes mélangés",th:"Par thèmes",thS:"Un ou plusieurs thèmes",ct:"Spécialité pays",ctS:"Tout sur un pays",themes:"Thèmes",all:"Tout",none:"Aucun",country:"Pays",nb:"Nombre de questions",diff:"Difficulté",players:"Joueurs",add:"+ Joueur",start:"C'est parti",avail:n=>n+" questions dispo",showC:"Voir les choix",showA:"Voir la réponse",free:"Répondez sans les choix… puis affichez-les.",good:"Bonne réponse !",bad:"Raté ! La bonne réponse :",ans:"Réponse :",who:"Qui a trouvé ? Touchez une fois = 1 pt (avec choix), deux fois = 2 pts (sans choix).",next:"Question suivante",end:"Voir les scores",res:"Résultats",again:"Rejouer",setup:"Changer les réglages",quit:"Quitter",of:"/",tie:"Égalité !",winner:n=>n+" gagne la partie !",noq:"Pas assez de questions pour ces réglages.",pt:"pt",pts:"pts",fresh:"Nouvelles questions en priorité ; les déjà vues reviennent ensuite.",reset:"Remettre à zéro les questions vues"},
+en:{title:"Quiz time?",sub:"One screen, one reader, everyone plays.",mode:"Mode",gen:"General",genS:"All themes mixed",th:"By theme",thS:"One or several themes",ct:"Country special",ctS:"All about one country",themes:"Themes",all:"All",none:"None",country:"Country",nb:"Number of questions",diff:"Difficulty",players:"Players",add:"+ Player",start:"Let's go",avail:n=>n+" questions available",showC:"Show choices",showA:"Show answer",free:"Answer without choices… then reveal them.",good:"Correct!",bad:"Wrong! The answer was:",ans:"Answer:",who:"Who got it? Tap once = 1 pt (with choices), twice = 2 pts (no choices).",next:"Next question",end:"See scores",res:"Results",again:"Play again",setup:"Change settings",quit:"Quit",of:"/",tie:"It's a tie!",winner:n=>n+" wins the game!",noq:"Not enough questions for these settings.",pt:"pt",pts:"pts",fresh:"Unseen questions come first; seen ones come back later.",reset:"Reset seen questions"}};
+const TH={cg:["Culture G","General knowledge","#5b5f6b"],hist:["Histoire","History","#8b5a2b"],geo:["Géographie","Geography","#1f7a8c"],pol:["Politique","Politics","#3d4f9f"],sport:["Sport","Sport","#2e8b3e"],celeb:["Célébrités","Celebrities","#c2337a"],cine:["Cinéma & séries","Film & TV","#7a3fb0"],music:["Musique","Music","#d0461f"],sci:["Sciences","Science","#0b7fbf"],nature:["Nature & animaux","Nature & animals","#4f8a1f"],arts:["Arts & littérature","Arts & literature","#a33b3b"],food:["Gastronomie","Food & drink","#c27a00"],tech:["Technologie","Technology","#36667a"],words:["Mots & définitions","Words & definitions","#6b4a9a"],etym:["Étymologie","Etymology","#8a6d1f"],expr:["Expressions","Idioms & expressions","#b0563a"],ai:["Intelligence artificielle","Artificial intelligence","#0f8f7a"]};
+const CT={FR:["France","France"],US:["États-Unis","United States"],GB:["Royaume-Uni","United Kingdom"],DZ:["Algérie","Algeria"],MA:["Maroc","Morocco"],TN:["Tunisie","Tunisia"],IT:["Italie","Italy"],ES:["Espagne","Spain"],DE:["Allemagne","Germany"],JP:["Japon","Japan"],BR:["Brésil","Brazil"],EE:["Estonie","Estonia"],RU:["Russie","Russia"],CN:["Chine","China"]};
 /* Characters drawn from mehdi's photos: colours only, cartoon style */
 const PP={
  mehdi:{skin:"#d6a07a",shade:"#b98261",hair:"#1d1714",side:"#4a3d36",style:"slick",beard:"#2b201b",bOp:.95,brow:"#1d1714",shirt:"#ff6a13",shirtD:"#d9520a",sleeve:"#ff6a13",short:false,collar:"#ff6a13",pockets:false,glasses:false,harness:false,strap:true,glove:"#2d2f33",gloveB:"#d7332b",tc:"#d7332b",smile:"big"},
@@ -178,7 +179,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const store={get(k,d){try{const v=localStorage.getItem("quizch_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("quizch_"+k,JSON.stringify(v))}catch(e){}}};
 let Q=[],L=store.get("lang","fr");
-const S=Object.assign({mode:"gen",themes:Object.keys(TH),country:"FR",nb:20,players:["Mehdi","Romain","Yano"]},store.get("cfg",{}));
+const S=Object.assign({mode:"gen",themes:Object.keys(TH),country:"FR",nb:20,players:["Mehdi","Romain","Yano"],diff:[1,2,3]},store.get("cfg",{}));
+if(!Array.isArray(S.diff)||!S.diff.length)S.diff=[1,2,3];if(S.themes.length>=16&&!S.themes.includes("ai"))S.themes.push("ai");
+const DF={1:["Facile","Easy","#1f9d55"],2:["Moyen","Medium","#e0a100"],3:["Difficile","Hard","#d7332b"]};
 let G=null;
 const t=k=>T[L][k];
 function look(name,i){const n=name.toLowerCase();for(const k of KEYS)if(n.includes(k))return PP[k];return PP[KEYS[i%3]]}
@@ -231,10 +234,10 @@ function ch(who,o){const p=typeof who==="string"?PP[who]:who;if(typeof who==="st
   <rect x="-5" y="28" width="10" height="5" rx="2" fill="${p.gloveB}"/><circle cx="0" cy="36" r="6" fill="${p.glove}"/><path d="M-4,38 q4,3 8,0" stroke="${p.gloveB}" stroke-width="1.5" fill="none"/>${c==="armR"&&tl?`<g transform="translate(0,34) rotate(90)">${tool(tl,p.tc)}</g>`:""}</g>`;
  const kdy=kneel?16:0;
  const phones=o.phones?`<path d="M-20,-78 Q-21,-106 0,-106 Q21,-106 20,-78" stroke="#1c1e22" stroke-width="4" fill="none"/><rect x="-24" y="-84" width="9" height="15" rx="4" fill="#d7332b"/><rect x="15" y="-84" width="9" height="15" rx="4" fill="#d7332b"/><rect x="-22" y="-82" width="3" height="11" rx="1.5" fill="#fff" opacity=".3"/>`:"";
- return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})"><ellipse cx="0" cy="${kneel?2:1}" rx="20" ry="3.5" fill="#000" opacity=".15"/><g class="c c-${o.k||""} ${pose}"><g class="body" transform="translate(0,${-34+kdy})">${legs}
+ return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})"><ellipse cx="0" cy="${kneel?2:1}" rx="20" ry="3.5" fill="#000" opacity=".15"/><g class="c c-${o.k||""} ${pose}"><g class="body"><g transform="translate(0,${-34+kdy})">${legs}
  ${torso}${har}${strap}
  <g transform="translate(-22,-46)">${arm("armL",1)}</g><g transform="translate(22,-46)">${arm("armR",-1)}</g>
- <g class="head">${face(p)}${hair(p)}${phones}</g></g></g></g>`}
+ <g class="head">${face(p)}${hair(p)}${phones}</g></g></g></g></g>`}
 function avatar(i,name){const p=look(name,i);return `<svg viewBox="-30 -146 60 60">${ch(p,{x:0,y:0})}</svg>`}
 const sparks=(x,y)=>`<g transform="translate(${x},${y})">${[[-26,-14],[-20,10],[-30,-2],[-14,-20]].map(([dx,dy])=>`<circle class="spark" r="2.2" fill="#ffb020" style="--dx:${dx}px;--dy:${dy}px"/>`).join("")}</g>`;
 const sky=`<g class="cloud" fill="#fff" opacity=".75"><ellipse cx="60" cy="40" rx="34" ry="11"/><ellipse cx="82" cy="33" rx="20" ry="11"/></g>`;
@@ -286,7 +289,7 @@ function mood(m){const st=$("#stage");const ks=L==="en"?KEYS:["mehdi","romain"];
 
 /* ---------- pool ---------- */
 function okLang(q){return q.l==="b"||q.l===L}
-function pool(){return Q.filter(q=>okLang(q)&&(S.mode==="ct"?q.c.includes(S.country):S.mode==="th"?S.themes.includes(q.t):true))}
+function pool(){return Q.filter(q=>okLang(q)&&S.diff.includes(q.d)&&(S.mode==="ct"?q.c.includes(S.country):S.mode==="th"?S.themes.includes(q.t):true))}
 function pick(list,n){const seen=new Set(store.get("seen_"+L,[]));const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  const fresh=sh(list.filter(q=>!seen.has(q.id))),old=sh(list.filter(q=>seen.has(q.id)));
  let out=fresh.concat(old).slice(0,n);
@@ -299,12 +302,14 @@ function setup(){G=null;drawStage();const n=pool().length;const ix=L==="fr"?0:1;
  const tabs=[["gen",t("gen"),t("genS")],["th",t("th"),t("thS")],["ct",t("ct"),t("ctS")]].map(([k,a,b])=>`<button class="tab" data-mode="${k}" aria-pressed="${S.mode===k}"><b>${a}</b><span>${b}</span></button>`).join("");
  const ths=Object.entries(TH).map(([k,v])=>`<button class="chip" data-th="${k}" aria-pressed="${S.themes.includes(k)}"><i class="dot" style="background:${v[2]}"></i>${v[ix]}</button>`).join("");
  const cts=Object.entries(CT).map(([k,v])=>`<button class="chip" data-ct="${k}" aria-pressed="${S.country===k}">${v[ix]} <span class="small">${Q.filter(q=>q.c.includes(k)&&okLang(q)).length}</span></button>`).join("");
+ const dfs=[1,2,3].map(v=>`<button class="chip" data-df="${v}" aria-pressed="${S.diff.includes(v)}"><i class="dot" style="background:${DF[v][2]}"></i>${DF[v][ix]}</button>`).join("");
  const nbs=[10,20,30,50].map(v=>`<button class="chip" data-nb="${v}" aria-pressed="${S.nb===v}">${v}</button>`).join("");
  const pls=S.players.map((p,i)=>`<div class="pl"><span class="av">${avatar(i,p)}</span><input value="${esc(p)}" data-pi="${i}" aria-label="${t("players")} ${i+1}"><button data-rm="${i}" aria-label="x">✕</button></div>`).join("");
  $("#app").innerHTML=`<h1>${t("title")}</h1><p class="sub">${t("sub")}</p>
  <h2>${t("mode")}</h2><div class="tabs">${tabs}</div>
  <div class="${S.mode==="th"?"":"hide"}"><h2>${t("themes")}</h2><div class="chips">${ths}</div><div class="top"><button class="link" id="tall">${t("all")}</button><button class="link" id="tnone">${t("none")}</button></div></div>
  <div class="${S.mode==="ct"?"":"hide"}"><h2>${t("country")}</h2><div class="chips">${cts}</div></div>
+ <h2>${t("diff")}</h2><div class="chips">${dfs}</div>
  <h2>${t("nb")}</h2><div class="chips">${nbs}</div>
  <h2>${t("players")}</h2><div class="players">${pls}<button class="chip" id="padd">${t("add")}</button></div>
  <button class="go" id="start" ${n<1?"disabled":""}>${t("start")}</button><p class="small">${n<1?t("noq"):t("avail")(n)} · ${t("fresh")} <button class="link" id="rs">${t("reset")}</button></p>`;
@@ -312,6 +317,7 @@ function setup(){G=null;drawStage();const n=pool().length;const ix=L==="fr"?0:1;
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.mode){S.mode=d.mode;save();setup()}
  else if(d.th){const i=S.themes.indexOf(d.th);if(S.mode==="th"&&S.themes.length===Object.keys(TH).length){S.themes=[d.th]}else if(i>=0)S.themes.splice(i,1);else S.themes.push(d.th);save();setup()}
+ else if(d.df){const v=+d.df,i=S.diff.indexOf(v);if(i>=0){if(S.diff.length>1)S.diff.splice(i,1)}else S.diff.push(v);save();setup()}
  else if(d.ct){S.country=d.ct;save();setup()}
  else if(d.nb){S.nb=+d.nb;save();setup()}
  else if(d.rm){S.players.splice(+d.rm,1);save();setup()}
@@ -345,7 +351,7 @@ function play(){const q=G.list[G.i],ix=L==="fr"?0:1,th=TH[q.t],N=G.list.length,o
    body+=`<div class="fact"><b>${G.pick<0?t("ans")+" "+esc(ok):right?t("good"):t("bad")+" "+esc(ok)}</b>${esc(q.f[ix])}</div>
    <div class="score"><p>${t("who")}</p><div class="sc">${S.players.map((p,i)=>{const v=(G.pts[G.i]||{})[i]||0;return `<button data-sp="${i}" data-v="${v}"><span class="av">${avatar(i,p)}</span>${esc(p)} <em>${v?"+"+v:""}</em></button>`}).join("")}</div></div>
    <button class="go next" id="next">${G.i+1<N?t("next"):t("end")}</button>`}}
- $("#app").innerHTML=`<div class="meta"><span class="tag" style="background:${th[2]}">${th[ix]}${S.mode==="ct"?" · "+CT[S.country][ix]:""}</span><span class="count">${G.i+1}${t("of")}${N}</span></div><div class="bar"><i style="width:${(G.i+(G.phase==="done"?1:0))/N*100}%"></i></div>
+ $("#app").innerHTML=`<div class="meta"><span class="tags"><span class="tag" style="background:${th[2]}">${th[ix]}${S.mode==="ct"?" · "+CT[S.country][ix]:""}</span><span class="tag lvl"><i class="dot" style="background:${DF[q.d||2][2]}"></i>${DF[q.d||2][ix]}</span></span><span class="count">${G.i+1}${t("of")}${N}</span></div><div class="bar"><i style="width:${(G.i+(G.phase==="done"?1:0))/N*100}%"></i></div>
  <p class="q">${esc(q.q[ix])}</p>${body}<div class="top"><button class="link" id="quit">${t("quit")}</button></div>`}
 function results(){G.phase="end";const tot=S.players.map((p,i)=>({p,i,n:Object.values(G.pts).reduce((s,o)=>s+(o[i]||0),0)})).sort((a,b)=>b.n-a.n);
  const tie=tot.length>1&&tot[0].n===tot[1].n;mood("win");
